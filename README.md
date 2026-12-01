@@ -25,6 +25,7 @@ The script takes no arguments. Edit the settings at the top of `run-llama.ps1`:
 | `$MODEL` | `unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_M` | Hugging Face repo and quant |
 | `$CPU_MOE` | `24` | MoE layers whose experts stay in RAM. `0` puts everything on the GPU |
 | `$PORT` | `8080` | Server port |
+| `$CTX_SIZE` | `32768` | Context window in tokens. The server runs one slot, so one chat gets all of it. Larger uses more VRAM |
 | `$INSTALL_DIR` | `V:\llama.cpp` | Where llama.cpp builds and models are stored. Keeps the large files off `C:` |
 | `$TAG` | `''` (newest release) | llama.cpp release to use, e.g. `'b12903'`. Set it to pin a version |
 
