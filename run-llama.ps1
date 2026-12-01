@@ -2,8 +2,8 @@
 # Usage: .\run-llama.ps1   (edit the settings below; the script takes no arguments)
 
 # ---- Settings ----
-$MODEL = 'unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_M' # Hugging Face repo[:quant]; pulled on first run, then cached
-$CPU_MOE = 24 # MoE layers whose experts stay in RAM; lower until VRAM is nearly full, 0 = all on GPU
+$MODEL = 'unsloth/gemma-4-12b-it-GGUF:UD-Q5_K_XL' # Hugging Face repo[:quant]; pulled on first run, then cached. Slower, larger alternative: 'unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_M' with $CPU_MOE = 24
+$CPU_MOE = 0 # MoE layers whose experts stay in RAM (MoE models only); lower until VRAM is nearly full, 0 = all on GPU
 $PORT = 8080 # Server port
 $CTX_SIZE = 32768 # Context window in tokens for the single slot; reasoning models need room. Larger uses more VRAM
 $INSTALL_DIR = 'V:\llama.cpp' # Everything big goes here: llama.cpp builds (bin\) and models (models\)
