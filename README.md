@@ -8,7 +8,7 @@ Built for an NVIDIA RTX 3080 Ti (12 GB VRAM) with 128 GB RAM. The default model 
 
 - Windows 11, PowerShell
 - NVIDIA GPU with a current driver (the CUDA 12.4 build runs on newer drivers)
-- About 21 GB of disk for the default model, plus a few GB for llama.cpp
+- About 21 GB of disk on the `$INSTALL_DIR` drive (default `V:`) for the default model, plus a few GB for llama.cpp
 
 ## Usage
 
@@ -16,7 +16,7 @@ Built for an NVIDIA RTX 3080 Ti (12 GB VRAM) with 128 GB RAM. The default model 
 .\run-llama.ps1
 ```
 
-Each run looks up the newest release and downloads it to `%LOCALAPPDATA%\llama.cpp\<tag>` if it isn't there yet, so every new release adds a few GB; delete old folders when you like. If the lookup fails (offline, rate-limited), it reuses the newest installed build. The model comes from Hugging Face on first run and is cached. The web UI and API are at <http://localhost:8080>.
+Each run looks up the newest release and downloads it to `$INSTALL_DIR\bin\<tag>` if it isn't there yet, so every new release adds a few GB; delete old folders when you like. If the lookup fails (offline, rate-limited), it reuses the newest installed build. The model comes from Hugging Face on first run and is cached in `$INSTALL_DIR\models`. The web UI and API are at <http://localhost:8080>.
 
 The script takes no arguments. Edit the settings at the top of `run-llama.ps1`:
 
@@ -25,6 +25,7 @@ The script takes no arguments. Edit the settings at the top of `run-llama.ps1`:
 | `$MODEL` | `unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_M` | Hugging Face repo and quant |
 | `$CPU_MOE` | `24` | MoE layers whose experts stay in RAM. `0` puts everything on the GPU |
 | `$PORT` | `8080` | Server port |
+| `$INSTALL_DIR` | `V:\llama.cpp` | Where llama.cpp builds and models are stored. Keeps the large files off `C:` |
 | `$TAG` | `''` (newest release) | llama.cpp release to use, e.g. `'b12903'`. Set it to pin a version |
 
 ## Tuning `$CPU_MOE`

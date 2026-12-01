@@ -5,11 +5,14 @@
 $MODEL = 'unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_M' # Hugging Face repo[:quant]; pulled on first run, then cached
 $CPU_MOE = 24 # MoE layers whose experts stay in RAM; lower until VRAM is nearly full, 0 = all on GPU
 $PORT = 8080 # Server port
+$INSTALL_DIR = 'V:\llama.cpp' # Everything big goes here: llama.cpp builds (bin\) and models (models\)
 $TAG = '' # llama.cpp release to pin, e.g. 'b12903'; empty = newest
 # ------------------
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'  # makes Invoke-WebRequest much faster
+$env:LLAMA_CACHE = "$INSTALL_DIR\models"  # llama-server stores -hf models here instead of under C:
+New-Item -ItemType Directory -Force "$INSTALL_DIR\bin" | Out-Null
 
 $release = $TAG
 if (-not $release) {
@@ -19,18 +22,18 @@ if (-not $release) {
             Where-Object tag_name -match '^b\d+$' | Select-Object -First 1).tag_name
     } catch { Write-Warning "Could not look up the newest release: $_" }
     if (-not $release) {  # offline or rate-limited: reuse the newest build already installed
-        $release = (Get-ChildItem "$env:LOCALAPPDATA\llama.cpp" -Directory -ErrorAction SilentlyContinue |
+        $release = (Get-ChildItem "$INSTALL_DIR\bin" -Directory -ErrorAction SilentlyContinue |
             Sort-Object LastWriteTime -Descending | Select-Object -First 1).Name
     }
     if (-not $release) { throw 'No release found and none installed. Set $TAG.' }
 }
 
-$dir = Join-Path $env:LOCALAPPDATA "llama.cpp\$release"
+$dir = "$INSTALL_DIR\bin\$release"
 if (-not (Test-Path "$dir\llama-server.exe")) {
     # cuda-12.4 runs on any newer driver; cudart zip bundles the CUDA runtime DLLs
     $base = "https://github.com/ggml-org/llama.cpp/releases/download/$release"
     foreach ($f in "llama-$release-bin-win-cuda-12.4-x64.zip", 'cudart-llama-bin-win-cuda-12.4-x64.zip') {
-        $zip = Join-Path $env:TEMP $f
+        $zip = Join-Path $INSTALL_DIR $f  # not $env:TEMP, which is on C:
         Invoke-WebRequest "$base/$f" -OutFile $zip
         Expand-Archive $zip $dir -Force
         Remove-Item $zip
