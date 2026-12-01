@@ -29,6 +29,10 @@ The script takes no arguments. Edit the settings at the top of `run-llama.ps1`:
 | `$INSTALL_DIR` | `V:\llama.cpp` | Where llama.cpp builds and models are stored. Keeps the large files off `C:` |
 | `$TAG` | `''` (newest release) | llama.cpp release to use, e.g. `'b12903'`. Set it to pin a version |
 
+## Testing
+
+With the server running, open a second PowerShell window and run `.\test-llama.ps1`. It prints generation speed, prompt-processing speed and VRAM use, and copies the results to the clipboard. Its settings are at the top of the script.
+
 ## Tuning `$CPU_MOE`
 
 Only for MoE models that don't fit in VRAM. Run the model and watch VRAM in `nvidia-smi`. Lower `$CPU_MOE` until VRAM is nearly full, which is fastest. Raise it if you run out of memory. For Qwen3.6-35B-A3B, 24 worked.
