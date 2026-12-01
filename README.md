@@ -22,15 +22,15 @@ The script takes no arguments. Edit the settings at the top of `run-llama.ps1`:
 
 | Setting | Default | Purpose |
 |---|---|---|
-| `$Model` | `unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_M` | Hugging Face repo and quant |
-| `$CpuMoe` | `24` | MoE layers whose experts stay in RAM. `0` puts everything on the GPU |
-| `$Port` | `8080` | Server port |
-| `$Tag` | `''` (newest release) | llama.cpp release to use, e.g. `'b12903'`. Set it to pin a version |
+| `$MODEL` | `unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_M` | Hugging Face repo and quant |
+| `$CPU_MOE` | `24` | MoE layers whose experts stay in RAM. `0` puts everything on the GPU |
+| `$PORT` | `8080` | Server port |
+| `$TAG` | `''` (newest release) | llama.cpp release to use, e.g. `'b12903'`. Set it to pin a version |
 
-## Tuning `$CpuMoe`
+## Tuning `$CPU_MOE`
 
-Run the model and watch VRAM in `nvidia-smi`. Lower `$CpuMoe` until VRAM is nearly full, which is fastest. Raise it if you run out of memory. 24 is a starting value, not a measured one.
+Run the model and watch VRAM in `nvidia-smi`. Lower `$CPU_MOE` until VRAM is nearly full, which is fastest. Raise it if you run out of memory. 24 is a starting value, not a measured one.
 
 ## Other models
 
-Any GGUF repo works. For example, set `$Model = 'ggml-org/gpt-oss-20b-GGUF'` and `$CpuMoe = 0`. For dense (non-MoE) models, set `$CpuMoe = 0`.
+Any GGUF repo works. For example, set `$MODEL = 'ggml-org/gpt-oss-20b-GGUF'` and `$CPU_MOE = 0`. For dense (non-MoE) models, set `$CPU_MOE = 0`.
