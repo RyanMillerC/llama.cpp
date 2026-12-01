@@ -2,10 +2,10 @@
 # Usage: .\run-llama.ps1   (edit the settings below; the script takes no arguments)
 
 # ---- Settings ----
-$MODEL   = 'unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_M'  # Hugging Face repo[:quant]; pulled on first run, then cached
-$CPU_MOE = 24                                         # MoE layers whose experts stay in RAM; lower until VRAM is nearly full, 0 = all on GPU
-$PORT    = 8080
-$TAG     = ''                                         # llama.cpp release to pin, e.g. 'b12903'; empty = newest
+$MODEL = 'unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_M' # Hugging Face repo[:quant]; pulled on first run, then cached
+$CPU_MOE = 24 # MoE layers whose experts stay in RAM; lower until VRAM is nearly full, 0 = all on GPU
+$PORT = 8080 # Server port
+$TAG = '' # llama.cpp release to pin, e.g. 'b12903'; empty = newest
 # ------------------
 
 $ErrorActionPreference = 'Stop'
