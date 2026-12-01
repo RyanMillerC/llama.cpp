@@ -18,8 +18,10 @@ $release = $TAG
 if (-not $release) {
     # /releases/latest is not used: it can point at a non-build release (e.g. v1.1.0)
     try {
-        $release = (Invoke-RestMethod 'https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=10' |
-            Where-Object tag_name -match '^b\d+$' | Select-Object -First 1).tag_name
+        # Assign first, then pipe: Windows PowerShell 5.1 passes Invoke-RestMethod's array down a pipe as one object
+        $releases = Invoke-RestMethod 'https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=10'
+        $release = ($releases | Where-Object tag_name -match '^b\d+$' | Select-Object -First 1).tag_name
+        if (-not $release) { Write-Warning 'The release list had no b<number> tags.' }
     } catch { Write-Warning "Could not look up the newest release: $_" }
     if (-not $release) {  # offline or rate-limited: reuse the newest build already installed
         $release = (Get-ChildItem "$INSTALL_DIR\bin" -Directory -ErrorAction SilentlyContinue |
