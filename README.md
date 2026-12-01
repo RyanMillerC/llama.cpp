@@ -1,6 +1,6 @@
 # llama.cpp on Windows
 
-One script that downloads a pinned [llama.cpp](https://github.com/ggml-org/llama.cpp) CUDA build and serves a model with an OpenAI-compatible API.
+One script that downloads the newest [llama.cpp](https://github.com/ggml-org/llama.cpp) CUDA build and serves a model with an OpenAI-compatible API.
 
 Built for an NVIDIA RTX 3080 Ti (12 GB VRAM) with 128 GB RAM. The default model is a mixture-of-experts (MoE) model: the experts stay in system RAM and the rest runs on the GPU.
 
@@ -16,14 +16,14 @@ Built for an NVIDIA RTX 3080 Ti (12 GB VRAM) with 128 GB RAM. The default model 
 .\run-llama.ps1
 ```
 
-First run downloads llama.cpp to `%LOCALAPPDATA%\llama.cpp\<tag>` and the model from Hugging Face (cached afterwards). The web UI and API are at <http://localhost:8080>.
+Each run looks up the newest release and downloads it to `%LOCALAPPDATA%\llama.cpp\<tag>` if it isn't there yet, so every new release adds a few GB; delete old folders when you like. If the lookup fails (offline, rate-limited), it reuses the newest installed build. The model comes from Hugging Face on first run and is cached. The web UI and API are at <http://localhost:8080>.
 
 | Parameter | Default | Purpose |
 |---|---|---|
 | `-Model` | `unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_M` | Hugging Face repo and quant |
 | `-CpuMoe` | `24` | MoE layers whose experts stay in RAM. `0` puts everything on the GPU |
 | `-Port` | `8080` | Server port |
-| `-Tag` | `b12903` | llama.cpp release to use. Bump it to upgrade |
+| `-Tag` | newest release | llama.cpp release to use, e.g. `b12903`. Pass it to pin a version |
 
 ## Tuning `-CpuMoe`
 

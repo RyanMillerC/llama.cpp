@@ -1,13 +1,26 @@
-# Downloads a pinned llama.cpp CUDA build (once) and serves a model with an OpenAI-compatible API.
-# Usage: .\run-llama.ps1 [-Model owner/repo[:quant]] [-CpuMoe 24] [-Port 8080] [-Tag b12903]
+# Downloads the newest llama.cpp CUDA build (once per release) and serves a model with an OpenAI-compatible API.
+# Usage: .\run-llama.ps1 [-Model owner/repo[:quant]] [-CpuMoe 24] [-Port 8080] [-Tag b12903]  (-Tag pins a release)
 param(
     [string]$Model = 'unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_M',  # pulled from Hugging Face on first run, then cached
     [int]$CpuMoe = 24,  # MoE layers whose experts stay in RAM; lower until VRAM is nearly full, 0 = all on GPU
     [int]$Port = 8080,
-    [string]$Tag = 'b12903'                          # bump deliberately to upgrade
+    [string]$Tag = ''                                # llama.cpp release, e.g. b12903; empty = newest
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'  # makes Invoke-WebRequest much faster
+
+if (-not $Tag) {
+    # /releases/latest is not used: it can point at a non-build release (e.g. v1.1.0)
+    try {
+        $Tag = (Invoke-RestMethod 'https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=10' |
+            Where-Object tag_name -match '^b\d+$' | Select-Object -First 1).tag_name
+    } catch { Write-Warning "Could not look up the newest release: $_" }
+    if (-not $Tag) {  # offline or rate-limited: reuse the newest build already installed
+        $Tag = (Get-ChildItem "$env:LOCALAPPDATA\llama.cpp" -Directory -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime -Descending | Select-Object -First 1).Name
+    }
+    if (-not $Tag) { throw 'No release found and none installed. Pass -Tag.' }
+}
 
 $dir = Join-Path $env:LOCALAPPDATA "llama.cpp\$Tag"
 if (-not (Test-Path "$dir\llama-server.exe")) {
