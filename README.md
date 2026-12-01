@@ -18,17 +18,19 @@ Built for an NVIDIA RTX 3080 Ti (12 GB VRAM) with 128 GB RAM. The default model 
 
 Each run looks up the newest release and downloads it to `%LOCALAPPDATA%\llama.cpp\<tag>` if it isn't there yet, so every new release adds a few GB; delete old folders when you like. If the lookup fails (offline, rate-limited), it reuses the newest installed build. The model comes from Hugging Face on first run and is cached. The web UI and API are at <http://localhost:8080>.
 
-| Parameter | Default | Purpose |
+The script takes no arguments. Edit the settings at the top of `run-llama.ps1`:
+
+| Setting | Default | Purpose |
 |---|---|---|
-| `-Model` | `unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_M` | Hugging Face repo and quant |
-| `-CpuMoe` | `24` | MoE layers whose experts stay in RAM. `0` puts everything on the GPU |
-| `-Port` | `8080` | Server port |
-| `-Tag` | newest release | llama.cpp release to use, e.g. `b12903`. Pass it to pin a version |
+| `$Model` | `unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_M` | Hugging Face repo and quant |
+| `$CpuMoe` | `24` | MoE layers whose experts stay in RAM. `0` puts everything on the GPU |
+| `$Port` | `8080` | Server port |
+| `$Tag` | `''` (newest release) | llama.cpp release to use, e.g. `'b12903'`. Set it to pin a version |
 
-## Tuning `-CpuMoe`
+## Tuning `$CpuMoe`
 
-Run the model and watch VRAM in `nvidia-smi`. Lower `-CpuMoe` until VRAM is nearly full, which is fastest. Raise it if you run out of memory. 24 is a starting value, not a measured one.
+Run the model and watch VRAM in `nvidia-smi`. Lower `$CpuMoe` until VRAM is nearly full, which is fastest. Raise it if you run out of memory. 24 is a starting value, not a measured one.
 
 ## Other models
 
-Any GGUF repo works, for example `.\run-llama.ps1 -Model ggml-org/gpt-oss-20b-GGUF -CpuMoe 0`. For dense (non-MoE) models, set `-CpuMoe 0`.
+Any GGUF repo works. For example, set `$Model = 'ggml-org/gpt-oss-20b-GGUF'` and `$CpuMoe = 0`. For dense (non-MoE) models, set `$CpuMoe = 0`.

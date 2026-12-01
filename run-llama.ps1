@@ -1,11 +1,13 @@
 # Downloads the newest llama.cpp CUDA build (once per release) and serves a model with an OpenAI-compatible API.
-# Usage: .\run-llama.ps1 [-Model owner/repo[:quant]] [-CpuMoe 24] [-Port 8080] [-Tag b12903]  (-Tag pins a release)
-param(
-    [string]$Model = 'unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_M',  # pulled from Hugging Face on first run, then cached
-    [int]$CpuMoe = 24,  # MoE layers whose experts stay in RAM; lower until VRAM is nearly full, 0 = all on GPU
-    [int]$Port = 8080,
-    [string]$Tag = ''                                # llama.cpp release, e.g. b12903; empty = newest
-)
+# Usage: .\run-llama.ps1   (edit the settings below; the script takes no arguments)
+
+# ---- Settings ----
+$Model  = 'unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_M'  # Hugging Face repo[:quant]; pulled on first run, then cached
+$CpuMoe = 24                                         # MoE layers whose experts stay in RAM; lower until VRAM is nearly full, 0 = all on GPU
+$Port   = 8080
+$Tag    = ''                                         # llama.cpp release to pin, e.g. 'b12903'; empty = newest
+# ------------------
+
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'  # makes Invoke-WebRequest much faster
 
@@ -19,7 +21,7 @@ if (-not $Tag) {
         $Tag = (Get-ChildItem "$env:LOCALAPPDATA\llama.cpp" -Directory -ErrorAction SilentlyContinue |
             Sort-Object LastWriteTime -Descending | Select-Object -First 1).Name
     }
-    if (-not $Tag) { throw 'No release found and none installed. Pass -Tag.' }
+    if (-not $Tag) { throw 'No release found and none installed. Set $Tag.' }
 }
 
 $dir = Join-Path $env:LOCALAPPDATA "llama.cpp\$Tag"
