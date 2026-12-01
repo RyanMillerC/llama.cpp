@@ -25,9 +25,20 @@ The script takes no arguments. Edit the settings at the top of `run-llama.ps1`:
 | `$MODEL` | `unsloth/gemma-4-12b-it-GGUF:UD-Q5_K_XL` | Hugging Face repo and quant |
 | `$CPU_MOE` | `0` | For MoE models: layers whose experts stay in RAM. `0` puts everything on the GPU |
 | `$PORT` | `8080` | Server port |
+| `$LISTEN` | `0.0.0.0` | Address to listen on. `0.0.0.0` serves the whole network; `127.0.0.1` serves only this machine |
 | `$CTX_SIZE` | `32768` | Context window in tokens. The server runs one slot, so one chat gets all of it. Larger uses more VRAM |
 | `$INSTALL_DIR` | `V:\llama.cpp` | Where llama.cpp builds and models are stored. Keeps the large files off `C:` |
 | `$TAG` | `''` (newest release) | llama.cpp release to use, e.g. `'b12903'`. Set it to pin a version |
+
+## Network access
+
+With `$LISTEN = '0.0.0.0'`, other machines can reach `http://<this-machine>:8080`. Allow the port through Windows Firewall once, in an admin PowerShell:
+
+```powershell
+New-NetFirewallRule -DisplayName 'llama-server' -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow -Profile Private -RemoteAddress LocalSubnet
+```
+
+The server has no authentication and uses plain HTTP. Anyone on the network can use it, so keep it on a trusted LAN and don't port-forward it to the internet.
 
 ## Testing
 
