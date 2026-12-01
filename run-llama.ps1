@@ -6,7 +6,8 @@ $MODEL = 'unsloth/gemma-4-12b-it-GGUF:UD-Q5_K_XL' # Hugging Face repo[:quant]; p
 $CPU_MOE = 0 # MoE layers whose experts stay in RAM (MoE models only); lower until VRAM is nearly full, 0 = all on GPU
 $PORT = 8080 # Server port
 $LISTEN = '0.0.0.0' # Address to listen on: 0.0.0.0 = reachable from the network (no authentication!), 127.0.0.1 = this machine only
-$CTX_SIZE = 32768 # Context window in tokens for the single slot; reasoning models need room. Larger uses more VRAM
+$CTX_SIZE = 65536 # Context window in tokens for the single slot; agents fill it fast. Larger uses more VRAM
+$REASONING = 'off' # Thinking before answering: on, off or auto (auto = whatever the model's template does). Off is faster
 $INSTALL_DIR = 'V:\llama.cpp' # Everything big goes here: llama.cpp builds (bin\) and models (models\)
 $TAG = '' # llama.cpp release to pin, e.g. 'b12903'; empty = newest
 # ------------------
@@ -47,5 +48,5 @@ if (-not (Test-Path "$dir\llama-server.exe")) {
 # -ngl 99 offloads all layers to the GPU, then --n-cpu-moe moves the first N layers' experts back to RAM
 # -np 1 gives the whole context to one slot (the default 4 slots split it, 4096 tokens each); --no-mmproj skips the vision projector to save VRAM
 $extra = if ($CPU_MOE -gt 0) { '--n-cpu-moe', $CPU_MOE } else { @() }
-& "$dir\llama-server.exe" -hf $MODEL --host $LISTEN --port $PORT -ngl 99 -c $CTX_SIZE -np 1 --no-mmproj @extra
+& "$dir\llama-server.exe" -hf $MODEL --host $LISTEN --port $PORT -ngl 99 -c $CTX_SIZE -np 1 --no-mmproj --reasoning $REASONING @extra
 # Web UI + API: http://localhost:$PORT

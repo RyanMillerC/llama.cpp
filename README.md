@@ -2,7 +2,7 @@
 
 One script that downloads the newest [llama.cpp](https://github.com/ggml-org/llama.cpp) CUDA build and serves a model with an OpenAI-compatible API.
 
-Built for an NVIDIA RTX 3080 Ti (12 GB VRAM) with 128 GB RAM. The default model, Gemma 4 12B at Q5 (8 GB), fits entirely in VRAM with room for a 32k context, so it runs fast. Larger mixture-of-experts (MoE) models can keep their experts in system RAM (`$CPU_MOE`), at a cost in speed.
+Built for an NVIDIA RTX 3080 Ti (12 GB VRAM) with 128 GB RAM. The default model, Gemma 4 12B at Q5 (8 GB), fits entirely in VRAM with room for a 64k context, so it runs fast. Larger mixture-of-experts (MoE) models can keep their experts in system RAM (`$CPU_MOE`), at a cost in speed.
 
 ## Requirements
 
@@ -26,7 +26,8 @@ The script takes no arguments. Edit the settings at the top of `run-llama.ps1`:
 | `$CPU_MOE` | `0` | For MoE models: layers whose experts stay in RAM. `0` puts everything on the GPU |
 | `$PORT` | `8080` | Server port |
 | `$LISTEN` | `0.0.0.0` | Address to listen on. `0.0.0.0` serves the whole network; `127.0.0.1` serves only this machine |
-| `$CTX_SIZE` | `32768` | Context window in tokens. The server runs one slot, so one chat gets all of it. Larger uses more VRAM |
+| `$CTX_SIZE` | `65536` | Context window in tokens. The server runs one slot, so one chat gets all of it. Larger uses more VRAM |
+| `$REASONING` | `off` | Thinking before answering: `on`, `off` or `auto` (the model template's default). Off is faster; agents make many calls |
 | `$INSTALL_DIR` | `V:\llama.cpp` | Where llama.cpp builds and models are stored. Keeps the large files off `C:` |
 | `$TAG` | `''` (newest release) | llama.cpp release to use, e.g. `'b12903'`. Set it to pin a version |
 
